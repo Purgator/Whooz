@@ -5,6 +5,14 @@ puts a finger on the screen, or everyone looks at the selfie camera, and after a
 suspense only one player's color remains. No accounts, no ads, and no network except for its
 own updates; camera data stays on the phone. Inspired by [Chwazi](https://chwazi.com/).
 
+<p align="center">
+  <img src="docs/fingers.png" width="240" alt="Four fingers on the arena, each with its own neon circle">
+  <img src="docs/elimination.png" width="240" alt="The countdown eliminates the circles one by one">
+  <img src="docs/winner.png" width="240" alt="The winner's color floods the whole screen">
+</p>
+
+<p align="center"><sub>Everyone puts a finger down · the losers vanish one by one · the winner's color floods the screen.</sub></p>
+
 ## Two ways to decide
 
 - ☝️ **Finger mode** — the app opens straight into the arena. Every finger that lands gets
