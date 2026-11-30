@@ -45,6 +45,11 @@ import java.util.concurrent.RejectedExecutionException
  * work and a black preview). The full unbind-and-bind path runs only for the first bind, after
  * [unbindAll] (sleep) or for a different owner; [setAnalyzerEnabled] gives the resume path the
  * tracker clear and throttle reset it needs.
+ *
+ * Two sessions overlap briefly when one camera screen starts the other: the new one binds in its
+ * `onResume`, taking the camera from the old one with a provider-wide unbind, and only then is
+ * the old activity destroyed. A session therefore never unbinds anything but its own use cases
+ * on the way out (see [unbindAll]).
  */
 class CameraSession(context: Context, private val previewView: PreviewView, timings: Timings) {
 
@@ -210,12 +215,21 @@ class CameraSession(context: Context, private val previewView: PreviewView, timi
         }
     }
 
-    /** Releases the camera (60 s idle result, or explicit stop); [bind] brings it back. */
+    /**
+     * Releases the camera (idle sleep, or [release]); [bind] brings it back. Only this session's
+     * own use cases are unbound: the provider is a process-wide singleton, and when one camera
+     * screen replaces the other the old activity is destroyed after the new one has bound, so a
+     * provider-wide unbind here would tear down the new screen's camera and leave it frozen.
+     */
     @UiThread
     fun unbindAll() {
         bindRequested = false
         bound = false
-        provider?.unbindAll()
+        try {
+            provider?.unbind(preview, analysis)
+        } catch (e: Exception) {
+            Log.w(TAG, "unbind failed: $e")
+        }
     }
 
     /** The analysis→view matrix is recomputed; see [FaceSource.refreshTransform]. */
